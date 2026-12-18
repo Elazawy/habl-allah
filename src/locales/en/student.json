@@ -98,6 +98,18 @@
     "backToDashboard": "Back to Dashboard",
     "pageTitle": "Quran Lesson Reports History",
     "pageSubtitle": "Track your lessons, memorization recitation, reading, and Tajweed with your teacher.",
+    "createdPeriod": "Quran lessons created",
+    "periods": {
+      "all": "All time",
+      "week": "Last week",
+      "month": "Last month",
+      "custom": "Custom range",
+      "from": "From",
+      "to": "To"
+    },
+    "invalidPeriod": "End date must be on or after the start date.",
+    "noMatches": "No lessons were created during this period.",
+    "createdOn": "Created",
     "lessonsCount": "Total Lessons: {{total}}",
     "loading": "Loading lesson history...",
     "emptyTitle": "No lessons recorded yet",

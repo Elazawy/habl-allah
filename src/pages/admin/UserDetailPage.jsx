@@ -1,3 +1,5 @@
+import LessonPeriodFilter from '../../components/LessonPeriodFilter';
+import { ALL_LESSON_DATES, filterLessons, lessonRange } from '../../lib/lessonPeriod.js';
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
@@ -16,8 +18,7 @@ import { fetchStudentCourseProgressAdmin } from '../../services/courseLecturesSe
 import { fetchAllCompetitions } from '../../services/competitionsService';
 import { fetchStudentLessons, deleteQuranLesson } from '../../services/quranLessonsService';
 import QuranLessonFormModal from './QuranLessonFormModal';
-import TranslationStatusBadge from './components/TranslationStatusBadge';
-import { QURAN_LESSON_TRANSLATION_SPECS } from '../../i18n/content.js';
+import { getLessonText, splitReportLine } from '../../lib/quranLessonReport.js';
 import { COUNTRY_OPTIONS, getCountryName } from '../../data/countries';
 import CountrySelect from '../../components/CountrySelect';
 import { User, BookOpen, Trophy, Calendar, Pencil, Trash2, Plus, ArrowRight, Loader, KeyRound, RefreshCw } from 'lucide-react';
@@ -38,6 +39,9 @@ export default function UserDetailPage() {
   const [courseProgressById, setCourseProgressById] = useState({});
   const [competitions, setCompetitions] = useState([]);
   const [lessons, setLessons] = useState([]);
+  const [period, setPeriod] = useState(ALL_LESSON_DATES);
+  const range = lessonRange(period);
+  const visibleLessons = filterLessons(lessons, range);
 
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('basic');
@@ -637,53 +641,39 @@ export default function UserDetailPage() {
               </button>
             </div>
 
-            {lessons.length === 0 ? (
+            <div className="mb-5">
+              <LessonPeriodFilter admin value={period} onChange={setPeriod} count={visibleLessons.length} />
+            </div>
+            {range.invalid ? null : visibleLessons.length === 0 ? (
               <div className="admin-empty" style={{ padding: '2rem' }}>
-                <p>لا يوجد تقارير دروس مسجلة لهذا الطالب بعد.</p>
+                <p>{lessons.length ? 'لا توجد دروس أُنشئت في هذه الفترة.' : 'لا توجد تقارير دروس مسجلة لهذا الطالب بعد.'}</p>
               </div>
             ) : (
               <div className="admin-table-wrapper admin-table-wrapper--cards">
                 <table className="admin-table admin-table--cards" id="lessons-table">
                   <thead>
                     <tr>
-                      <th>التاريخ الميلادي</th>
-                      <th>التاريخ الهجري</th>
-                      <th>تسميع اليوم (الحاضر)</th>
-                      <th>مستوى الحفظ</th>
-                      <th>الماضي</th>
-                      <th>التفاعل</th>
+                      <th>تاريخ الدرس</th>
+                      <th>تاريخ الإنشاء</th>
+                      <th>نص الدرس</th>
                       <th>الإجراءات</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {lessons.map((lesson) => (
+                    {visibleLessons.map((lesson) => (
                       <tr key={lesson.id} id={`lesson-row-${lesson.id}`}>
-                        <td data-label="التاريخ الميلادي">
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                            <span>{new Date(lesson.lesson_date).toLocaleDateString('ar-EG')}</span>
-                            <TranslationStatusBadge
-                              record={lesson}
-                              specs={QURAN_LESSON_TRANSLATION_SPECS}
-                            />
-                          </div>
+                        <td data-label="تاريخ الدرس">
+                          {new Date(lesson.lesson_date).toLocaleDateString('ar-EG', { timeZone: 'UTC' })}
                         </td>
-                        <td data-label="التاريخ الهجري">{lesson.hijri_date ?? '—'}</td>
-                        <td data-label="تسميع اليوم (الحاضر)">
-                          {lesson.recitation_today_surah ? (
-                            <span>
-                              {lesson.recitation_today_surah} (من {lesson.recitation_today_from || '١'} إلى {lesson.recitation_today_to || 'الآخر'})
-                            </span>
-                          ) : '—'}
+                        <td data-label="تاريخ الإنشاء">
+                          {new Date(lesson.created_at).toLocaleDateString('ar-EG')}
                         </td>
-                        <td data-label="مستوى الحفظ">
-                          {lesson.recitation_today_level ? (
-                            <span className="admin-badge admin-badge--male" style={{ background: 'rgba(78,173,136,0.1)', color: 'var(--admin-accent)' }}>
-                              {lesson.recitation_today_level}
-                            </span>
-                          ) : '—'}
+                        <td data-label="نص الدرس">
+                          <p dir="auto" className="line-clamp-2 max-w-xl [overflow-wrap:anywhere]">
+                            {getLessonText(lesson, student?.preferred_language || 'ar')
+                              .split(/\r?\n/).map(line => splitReportLine(line).join('')).join(' ')}
+                          </p>
                         </td>
-                        <td data-label="الماضي">{lesson.recitation_past_surah ?? '—'}</td>
-                        <td data-label="التفاعل">{lesson.interaction_level ?? '—'}</td>
                         <td data-label="الإجراءات">
                           <div className="admin-row-actions">
                             <button

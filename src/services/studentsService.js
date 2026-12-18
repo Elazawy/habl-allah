@@ -313,16 +313,21 @@ export async function fetchMyStudentProfile(userId) {
 }
 
 /** Admin: fetch all students with their teacher and subscription counts */
-export async function fetchAllStudents() {
-  const { data, error } = await supabase
+export async function fetchAllStudents({ start, end } = {}) {
+  // Filter only the embedded count so students with zero lessons stay visible.
+  const query = supabase
     .from('student_profiles')
     .select(`
       id, full_name, phone, teacher_id, created_at, gender, country, birth_date,
       teachers(id, name),
+      student_quran_lessons(count),
       student_course_subscriptions(count),
       student_competition_subscriptions:competition_guest_participants(count)
     `)
     .order('created_at', { ascending: false });
+  if (start) query.gte('student_quran_lessons.created_at', start);
+  if (end) query.lt('student_quran_lessons.created_at', end);
+  const { data, error } = await query;
   if (error) throw error;
   return data ?? [];
 }

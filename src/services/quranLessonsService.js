@@ -1,13 +1,21 @@
 import { supabase } from '../lib/supabase';
 
 export async function fetchStudentLessons(studentId) {
-  const { data, error } = await supabase
-    .from('student_quran_lessons')
-    .select('*')
-    .eq('student_id', studentId)
-    .order('lesson_date', { ascending: false });
-  if (error) throw error;
-  return data ?? [];
+  // Include histories beyond the API's row limit in the filtered counts.
+  const pageSize = 1000;
+  const lessons = [];
+  while (true) {
+    const { data, error } = await supabase
+      .from('student_quran_lessons')
+      .select('*')
+      .eq('student_id', studentId)
+      .order('lesson_date', { ascending: false })
+      .order('id')
+      .range(lessons.length, lessons.length + pageSize - 1);
+    if (error) throw error;
+    lessons.push(...data);
+    if (data.length < pageSize) return lessons;
+  }
 }
 
 export async function fetchMyLessons() {

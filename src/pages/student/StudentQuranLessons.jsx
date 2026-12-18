@@ -1,3 +1,5 @@
+import LessonPeriodFilter from '../../components/LessonPeriodFilter';
+import { ALL_LESSON_DATES, filterLessons, lessonRange } from '../../lib/lessonPeriod.js';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchMyLessons } from '../../services/quranLessonsService';
@@ -5,12 +7,14 @@ import QuranNav from '../quran/QuranNav';
 import QuranFooter from '../quran/QuranFooter';
 import QuranLessonCard from './QuranLessonCard';
 import { Calendar, ArrowRight } from 'lucide-react';
-import { DirectionalIcon, LocalizedLink, useFormatters } from '../../i18n';
+import { DirectionalIcon, LocalizedLink } from '../../i18n';
 
 export default function StudentQuranLessons() {
   const { t } = useTranslation('student');
-  const { formatNumber } = useFormatters();
   const [lessons, setLessons] = useState([]);
+  const [period, setPeriod] = useState(ALL_LESSON_DATES);
+  const range = lessonRange(period);
+  const visibleLessons = filterLessons(lessons, range);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -37,7 +41,7 @@ export default function StudentQuranLessons() {
         <div className="absolute top-0 start-0 w-[400px] h-[400px] bg-emerald-500/5 rounded-full blur-[100px] pointer-events-none" />
         <div className="absolute bottom-0 end-0 w-[400px] h-[400px] bg-amber-500/5 rounded-full blur-[100px] pointer-events-none" />
 
-        <div className="max-w-4xl mx-auto space-y-6">
+        <div className="relative max-w-4xl mx-auto space-y-6">
           
           {/* Back Button */}
           <LocalizedLink
@@ -57,16 +61,19 @@ export default function StudentQuranLessons() {
                 {t('lessons.pageSubtitle')}
               </p>
             </div>
-            <span className="px-3.5 py-1.5 rounded-full text-xs font-bold border" style={{ backgroundColor: 'var(--t-primary-light)', borderColor: 'var(--t-border)', color: 'var(--t-primary)' }}>
-              {t('lessons.lessonsCount', { total: formatNumber(lessons.length) })}
-            </span>
           </div>
+
+          {!loading && (
+            <LessonPeriodFilter value={period} onChange={setPeriod} count={visibleLessons.length} />
+          )}
 
           {loading ? (
             <div className="flex flex-col items-center justify-center py-20 gap-4">
               <div className="w-12 h-12 border-4 rounded-full animate-spin" style={{ borderColor: 'var(--t-primary-light)', borderTopColor: 'var(--t-primary)' }} />
               <p className="text-sm font-semibold" style={{ color: 'var(--t-text-muted)' }}>{t('lessons.loading')}</p>
             </div>
+          ) : range.invalid ? null : visibleLessons.length === 0 && lessons.length > 0 ? (
+            <p className="py-10 text-center text-sm text-[var(--t-text-muted)]">{t('lessons.noMatches')}</p>
           ) : lessons.length === 0 ? (
             <div className="border rounded-3xl p-12 text-center text-xs" style={{ backgroundColor: 'var(--t-bg-card)', borderColor: 'var(--t-border)', color: 'var(--t-text-muted)' }}>
               <Calendar className="w-16 h-16 mx-auto mb-3 opacity-20" style={{ color: 'var(--t-primary)' }} />
@@ -75,11 +82,11 @@ export default function StudentQuranLessons() {
             </div>
           ) : (
             <div className="space-y-8">
-              {lessons.map((lesson, idx) => (
+              {visibleLessons.map((lesson, idx) => (
                 <QuranLessonCard
                   key={lesson.id}
                   lesson={lesson}
-                  lessonNumber={lessons.length - idx}
+                  lessonNumber={visibleLessons.length - idx}
                   evalDateLabelKey="lessons.evalDate"
                   hoverable
                 />

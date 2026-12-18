@@ -1997,6 +1997,7 @@ body {
     order: 1;
   }
 
+  #students-table tr.admin-card-row--collapsible:not(.admin-card-row--expanded) td[data-label="دروس القرآن"],
   #students-table tr.admin-card-row--collapsible:not(.admin-card-row--expanded) td[data-label="العمر"] {
     order: 2;
   }

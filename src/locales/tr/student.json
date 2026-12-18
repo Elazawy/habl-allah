@@ -98,6 +98,18 @@
     "backToDashboard": "Kontrol Paneline Dön",
     "pageTitle": "Kur'an Ders Raporları Geçmişi",
     "pageSubtitle": "Öğretmeninizle yaptığınız dersleri, ezber dinletilerini, okumayı ve tecvidi takip edin.",
+    "createdPeriod": "Kur’an derslerinin oluşturulma tarihi",
+    "periods": {
+      "all": "Tüm zamanlar",
+      "week": "Geçen hafta",
+      "month": "Geçen ay",
+      "custom": "Özel tarih aralığı",
+      "from": "Başlangıç",
+      "to": "Bitiş"
+    },
+    "invalidPeriod": "Bitiş tarihi başlangıç tarihinden önce olamaz.",
+    "noMatches": "Bu dönemde ders oluşturulmadı.",
+    "createdOn": "Oluşturulma tarihi",
     "lessonsCount": "Toplam Ders: {{total}}",
     "loading": "Ders geçmişi yükleniyor...",
     "emptyTitle": "Henüz kaydedilmiş bir ders yok",

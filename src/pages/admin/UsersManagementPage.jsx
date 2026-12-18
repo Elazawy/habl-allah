@@ -12,6 +12,8 @@ import { COUNTRY_OPTIONS, DEFAULT_COUNTRY, getCountryName } from '../../data/cou
 import CountrySelect from '../../components/CountrySelect';
 import { Plus, Search, User, Loader, ChevronLeft, Trash2, BookOpen, X, ChevronDown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import LessonPeriodFilter from '../../components/LessonPeriodFilter';
+import { ALL_LESSON_DATES, lessonRange } from '../../lib/lessonPeriod.js';
 import QuranLessonFormModal from './QuranLessonFormModal';
 
 function calcAgeInYears(dateString) {
@@ -35,6 +37,10 @@ export default function UsersManagementPage() {
   const [teachers, setTeachers] = useState([]);
 
   // Filters
+  const [period, setPeriod] = useState(ALL_LESSON_DATES);
+  const { start, end, invalid } = lessonRange(period);
+  const [reload, setReload] = useState(0);
+  const [loadError, setLoadError] = useState(false);
   const [genderFilter, setGenderFilter] = useState('');
   const [teacherFilter, setTeacherFilter] = useState('');
   const [ageMinFilter, setAgeMinFilter] = useState('');
@@ -64,23 +70,24 @@ export default function UsersManagementPage() {
     });
   };
 
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      const data = await fetchAllStudents();
-      setStudents(data);
-      const tData = await fetchAllTeachers();
-      setTeachers(tData);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  useEffect(() => {
+    fetchAllTeachers().then(setTeachers).catch(console.error);
+  }, []);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    if (invalid) return;
+    let active = true;
+    setLoading(true);
+    setLoadError(false);
+    fetchAllStudents({ start, end })
+      .then(data => { if (active) setStudents(data); })
+      .catch(err => {
+        console.error(err);
+        if (active) setLoadError(true);
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [start, end, invalid, reload]);
 
   const filtered = students.filter((s) => {
     const term = search.toLowerCase().trim();
@@ -108,13 +115,14 @@ export default function UsersManagementPage() {
   });
 
   const resetFilters = () => {
+    setPeriod(ALL_LESSON_DATES);
     setGenderFilter('');
     setTeacherFilter('');
     setAgeMinFilter('');
     setAgeMaxFilter('');
   };
 
-  const hasActiveFilters = Boolean(genderFilter || teacherFilter || ageMinFilter !== '' || ageMaxFilter !== '');
+  const hasActiveFilters = Boolean(period.period !== 'all' || genderFilter || teacherFilter || ageMinFilter !== '' || ageMaxFilter !== '');
 
   const handleGeneratePassword = () => {
     const pw = generatePassword(9);
@@ -154,8 +162,7 @@ export default function UsersManagementPage() {
       });
 
       // Reload students list
-      const data = await fetchAllStudents();
-      setStudents(data);
+      setReload(value => value + 1);
 
       // Reset form and close
       setFullName('');
@@ -290,6 +297,8 @@ export default function UsersManagementPage() {
           </div>
         </div>
 
+        <LessonPeriodFilter admin value={period} onChange={setPeriod} />
+
         {hasActiveFilters && (
           <button
             type="button"
@@ -302,7 +311,14 @@ export default function UsersManagementPage() {
       </div>
 
       {/* Table */}
-      {loading ? (
+      {invalid ? null : loadError ? (
+        <div className="admin-error-banner" role="alert">
+          تعذر تحميل بيانات الطلاب ودروس القرآن.
+          <button type="button" className="admin-btn admin-btn--ghost" onClick={() => setReload(value => value + 1)}>
+            إعادة المحاولة
+          </button>
+        </div>
+      ) : loading ? (
         <div className="admin-loading">
           <div className="admin-spinner-lg" />
           <span>جارٍ التحميل…</span>
@@ -319,6 +335,7 @@ export default function UsersManagementPage() {
               <tr>
                 <th>اسم الطالب</th>
                 <th>رقم الهاتف</th>
+                <th>دروس القرآن</th>
                 <th>المعلم المتابع</th>
                 <th>الجنس</th>
                 <th>الدولة</th>
@@ -354,6 +371,11 @@ export default function UsersManagementPage() {
                     </div>
                   </td>
                   <td data-label="رقم الهاتف" dir="ltr">{student.phone}</td>
+                  <td data-label="دروس القرآن" className="admin-card-cell--summary">
+                    <span className="admin-badge admin-badge--neutral" style={{ color: 'var(--admin-accent)' }}>
+                      {(student.student_quran_lessons?.[0]?.count ?? 0).toLocaleString('ar-EG')}
+                    </span>
+                  </td>
                   <td data-label="المعلم المتابع" className="admin-card-cell--summary admin-card-cell--summary-last">
                     {student.teachers ? (
                       <span className="admin-badge admin-badge--neutral" style={{ color: 'var(--admin-accent)' }}>
@@ -647,6 +669,7 @@ export default function UsersManagementPage() {
           studentName={lessonModalStudent.full_name}
           onClose={() => setLessonModalStudent(null)}
           onSaved={() => {
+            setReload(value => value + 1);
             const studentName = lessonModalStudent.full_name;
             setLessonModalStudent(null);
             alert(`تمت إضافة تقرير الحصة بنجاح للطالب: ${studentName}`);
