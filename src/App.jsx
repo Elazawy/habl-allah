@@ -14,6 +14,7 @@ import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import TermsPage from './pages/TermsPage';
 import ScrollToTop from './components/ScrollToTop';
 import FloatingWhatsApp from './components/FloatingWhatsApp';
+import AccountLink from './components/AccountLink';
 import DarkModeToggle from './components/DarkModeToggle';
 import LanguageSwitcher from './components/LanguageSwitcher';
 import { AuthProvider } from './context/AuthContext';
@@ -69,6 +70,9 @@ function HomePage() {
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--t-bg)' }}>
       {/* Floating controls */}
+      <div className="absolute start-5 top-5 z-50 max-w-[calc(100%-10rem)]">
+        <AccountLink />
+      </div>
       <div className="fixed top-5 end-5 z-50 flex items-center gap-2">
         <LanguageSwitcher />
         <DarkModeToggle />

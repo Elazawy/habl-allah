@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { LocalizedLink, useLocalizedNavigate } from '../../i18n';
 import DarkModeToggle from '../../components/DarkModeToggle';
@@ -129,13 +129,6 @@ export default function StudentLoginPage() {
             >
               {t('login.createAccountLink')}
             </LocalizedLink>
-          </p>
-          <p className="mt-2 text-xs font-semibold text-emerald-900/60 dark:text-emerald-200/60">
-            <Trans
-              t={t}
-              i18nKey="login.afterSignupNote"
-              components={{ status: <span dir="ltr" /> }}
-            />
           </p>
         </div>
 

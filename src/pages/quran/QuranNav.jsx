@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Menu, X, LogIn, LogOut, Layout } from 'lucide-react';
+import { Menu, X, LogOut } from 'lucide-react';
+import AccountLink from '../../components/AccountLink';
 import DarkModeToggle from '../../components/DarkModeToggle';
 import LanguageSwitcher from '../../components/LanguageSwitcher';
 import logoGold from '../../assets/logo-gold.png';
@@ -11,14 +12,10 @@ import {
   useLocalizedNavigate,
 } from '../../i18n';
 
-const getDashboardPath = (isAdmin) => {
-  return isAdmin ? '/admin/quran' : '/quran/student/dashboard';
-};
-
 export default function QuranNav() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const { user, isAdmin, studentProfile, signOut } = useAuth();
+  const { user, isAdmin, signOut } = useAuth();
   const navigate = useLocalizedNavigate();
   const { t } = useTranslation('common');
 
@@ -31,11 +28,6 @@ export default function QuranNav() {
   const handleSignOut = async () => {
     await signOut();
     navigate('/quran');
-  };
-
-  const getDisplayName = () => {
-    if (isAdmin) return t('nav.admin');
-    return studentProfile?.full_name ?? t('nav.student');
   };
 
   const isStudentLoggedIn = user && !isAdmin;
@@ -66,16 +58,15 @@ export default function QuranNav() {
       }}
     >
       <div className="max-w-6xl mx-auto px-4 md:px-6 h-16 md:h-20 flex items-center justify-between gap-2">
-        {/* Brand */}
-        <LocalizedLink to={brandPath} className="flex items-center gap-2 md:gap-2.5 min-w-0 shrink-0">
-          <img src={logoGold} alt={t('brand.logoAlt')} className="w-9 h-9 md:w-10 md:h-10 object-contain shrink-0" />
-          <span className="text-lg md:text-xl font-black whitespace-nowrap" style={{ color: 'var(--t-primary)' }}>
-            {t('brand.shortName')}
-          </span>
-        </LocalizedLink>
+        <div className="flex min-w-0 items-center gap-2 md:gap-2.5">
+          <LocalizedLink to={brandPath} className="shrink-0" onClick={() => setMenuOpen(false)}>
+            <img src={logoGold} alt={t('brand.logoAlt')} className="w-9 h-9 md:w-10 md:h-10 object-contain" />
+          </LocalizedLink>
+          <AccountLink onClick={() => setMenuOpen(false)} />
+        </div>
 
         {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-6">
+        <nav className="hidden md:flex shrink-0 items-center gap-3 lg:gap-6">
           {navLinks.map((l) => (
             <LocalizedLink
               key={l.to}
@@ -93,43 +84,16 @@ export default function QuranNav() {
           <LanguageSwitcher onSelect={() => setMenuOpen(false)} />
           <DarkModeToggle />
 
-          {/* Desktop Auth Section */}
-          <div className="hidden md:flex items-center gap-3">
-            {user ? (
-              <div className="flex items-center gap-3">
-                {!isStudentLoggedIn && (
-                  <LocalizedLink
-                    to={getDashboardPath(isAdmin)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600/10 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-600/20 transition-all"
-                  >
-                    <Layout className="w-3.5 h-3.5" />
-                    <span>{t('nav.dashboardWithUser', { name: getDisplayName() })}</span>
-                  </LocalizedLink>
-                )}
-                {isStudentLoggedIn && (
-                  <span className="text-xs font-semibold px-2" style={{ color: 'var(--t-text)' }}>
-                    {t('nav.welcomeUser', { name: getDisplayName() })}
-                  </span>
-                )}
-                <button
-                  onClick={handleSignOut}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-red-600 hover:bg-red-500/10 transition-all cursor-pointer"
-                  title={t('nav.signOut')}
-                >
-                  <DirectionalIcon icon={LogOut} className="w-3.5 h-3.5" />
-                  <span>{t('nav.logoutShort')}</span>
-                </button>
-              </div>
-            ) : (
-              <LocalizedLink
-                to="/quran/student/login"
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-all shadow-sm shadow-emerald-600/10"
-              >
-                <DirectionalIcon icon={LogIn} className="w-3.5 h-3.5" />
-                <span>{t('nav.studentLogin')}</span>
-              </LocalizedLink>
-            )}
-          </div>
+          {user && (
+            <button
+              onClick={handleSignOut}
+              className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-red-600 hover:bg-red-500/10 transition-colors cursor-pointer"
+              title={t('nav.signOut')}
+            >
+              <DirectionalIcon icon={LogOut} className="w-3.5 h-3.5" />
+              <span>{t('nav.logoutShort')}</span>
+            </button>
+          )}
 
           {/* Mobile menu toggle */}
           <button
@@ -164,47 +128,20 @@ export default function QuranNav() {
             </LocalizedLink>
           ))}
 
-          {/* Mobile Auth Links */}
-          <div className="border-t pt-4 flex flex-col gap-3" style={{ borderColor: 'var(--t-border)' }}>
-            {user ? (
-              <>
-                {!isStudentLoggedIn && (
-                  <LocalizedLink
-                    to={getDashboardPath(isAdmin)}
-                    className="flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 text-white"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    <Layout className="w-4 h-4" />
-                    <span>{t('nav.dashboardWithUser', { name: getDisplayName() })}</span>
-                  </LocalizedLink>
-                )}
-                {isStudentLoggedIn && (
-                  <div className="text-center text-sm font-bold py-1.5" style={{ color: 'var(--t-text)' }}>
-                    {t('nav.welcomeUser', { name: getDisplayName() })}
-                  </div>
-                )}
-                <button
-                  onClick={() => {
-                    setMenuOpen(false);
-                    handleSignOut();
-                  }}
-                  className="flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold text-red-600 hover:bg-red-500/10 cursor-pointer"
-                >
-                  <DirectionalIcon icon={LogOut} className="w-4 h-4" />
-                  <span>{t('nav.signOut')}</span>
-                </button>
-              </>
-            ) : (
-              <LocalizedLink
-                to="/quran/student/login"
-                className="flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 text-white"
-                onClick={() => setMenuOpen(false)}
+          {user && (
+            <div className="border-t pt-4 flex flex-col" style={{ borderColor: 'var(--t-border)' }}>
+              <button
+                onClick={() => {
+                  setMenuOpen(false);
+                  handleSignOut();
+                }}
+                className="flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold text-red-600 hover:bg-red-500/10 cursor-pointer"
               >
-                <DirectionalIcon icon={LogIn} className="w-4 h-4" />
-                <span>{t('nav.studentLogin')}</span>
-              </LocalizedLink>
-            )}
-          </div>
+                <DirectionalIcon icon={LogOut} className="w-4 h-4" />
+                <span>{t('nav.signOut')}</span>
+              </button>
+            </div>
+          )}
         </div>
       )}
     </header>

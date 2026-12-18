@@ -36,7 +36,6 @@
     "submit": "Giriş Yap",
     "noAccount": "Hesabınız yok mu?",
     "createAccountLink": "Hemen hesabınızı oluşturun",
-    "afterSignupNote": "Hesap oluşturulduktan sonra öğrenci <status>--Öğretmen Yok</status> durumuyla başlar ve yönetim gerektiğinde daha sonra bir öğretmen atar.",
     "errors": {
       "invalidCredentials": "Telefon numarası veya şifre hatalı.",
       "generic": "Giriş yapılırken bir hata oluştu. Lütfen tekrar deneyin."

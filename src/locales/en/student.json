@@ -36,7 +36,6 @@
     "submit": "Sign In",
     "noAccount": "Don't have an account?",
     "createAccountLink": "Create your account now",
-    "afterSignupNote": "After creating an account, the student starts with the status <status>--No Teacher</status>, and the administration will assign a teacher later as needed.",
     "errors": {
       "invalidCredentials": "Incorrect phone number or password.",
       "generic": "An error occurred while signing in. Please try again."
